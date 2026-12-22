@@ -18,6 +18,12 @@ https://raw.githubusercontent.com/Elysia5250/pen-board/main/INSTALL.md
 
 > 用 `$pen-board` 手写一页等比数列求和的推导，导出 PDF 和 PNG。
 
+## 模型试写
+
+六款模型用同一套笔迹写了三道通信原理题。最后一轮盲评中，两份获认可的三页稿从读题到交稿分别用了 **83.60 秒** 和 **87.92 秒**。每种配置只测了一次。
+
+[查看五轮试写和计时数据](https://github.com/Elysia5250/pen-board/tree/main/benchmarks)，可以先看中文、公式和星座图，再展开模型对应表。
+
 ## 手动安装和试写
 
 在仓库根目录创建虚拟环境，安装依赖。以下示例使用 Python 3.12。

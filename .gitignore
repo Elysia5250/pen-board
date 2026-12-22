@@ -8,5 +8,6 @@ __pycache__/
 *.pdf
 *.png
 !references/gestures.png
+!benchmarks/images/*.png
 *.json
 !assets/hand.json
