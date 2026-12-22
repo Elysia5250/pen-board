@@ -4,7 +4,21 @@
 
 ![内置笔迹示例，包含中文、积分和分式](references/gestures.png)
 
-## 从一页纸开始
+## 让 AI 帮我装
+
+把下面这段话发给能在你电脑上读写文件、运行命令的 Agent。
+
+```text
+请按下面的指南帮我安装 pen-board，保留已有笔迹和本地修改。
+https://raw.githubusercontent.com/Elysia5250/pen-board/main/INSTALL.md
+装好后请试写一页，给我看预览图，并告诉我以后怎么调用。
+```
+
+也可以直接把[安装指南](INSTALL.md)发给 Agent。装好后，在 Codex 里试试这句话。
+
+> 用 `$pen-board` 手写一页等比数列求和的推导，导出 PDF 和 PNG。
+
+## 手动安装和试写
 
 在仓库根目录创建虚拟环境，安装依赖。以下示例使用 Python 3.12。
 

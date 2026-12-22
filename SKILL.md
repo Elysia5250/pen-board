@@ -11,7 +11,11 @@ metadata:
 
 ## 书写
 
-把页面脚本保存在任务目录，用本技能目录的 `scripts/ink 页面.py` 运行，输出路径相对当前工作目录。启动器优先用 Codex 自带的 Python，也可以设置 `PEN_PYTHON`。依赖列在 [requirements.txt](scripts/requirements.txt)。
+把页面脚本保存在任务目录，从该目录运行，输出路径相对当前工作目录。下文的 `$D` 是本技能根目录的绝对路径。
+
+- macOS / Linux 用 `sh "$D/scripts/ink" 页面.py`。若安装时创建了 `.venv`，用 `PEN_PYTHON="$D/.venv/bin/python" sh "$D/scripts/ink" 页面.py`。
+- Windows PowerShell 在当前进程设置 `$env:PYTHONPATH = Join-Path $D 'scripts'`，再运行 `& "$D\.venv\Scripts\python.exe" 页面.py`。若未创建虚拟环境，使用已验证的 Python。
+- 缺少依赖时参照[安装指南](INSTALL.md)检查 Python 环境。
 
 ```python
 from formula import page, publish
