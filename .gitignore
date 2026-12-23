@@ -11,3 +11,5 @@ __pycache__/
 !benchmarks/images/*.png
 *.json
 !assets/hand.json
+!/pen-learn/assets/sample.pdf
+!/pen-learn/references/v5.json

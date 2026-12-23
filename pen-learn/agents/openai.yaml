@@ -1,0 +1,4 @@
+interface:
+  display_name: "笔迹学习"
+  short_description: "从一页手写样本提炼书写习惯，供工科手写板在补写新字时参考"
+  default_prompt: "用 $pen-learn 从我提供的手写页学习笔迹，供以后补写陌生字时参考。"

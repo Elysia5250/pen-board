@@ -9,7 +9,7 @@
 把下面这段话发给能在你电脑上读写文件、运行命令的 Agent。
 
 ```text
-请按下面的指南帮我安装 pen-board，保留已有笔迹和本地修改。
+请按下面的指南帮我安装 pen-board 和 pen-learn，保留已有笔迹和本地修改。
 https://raw.githubusercontent.com/Elysia5250/pen-board/main/INSTALL.md
 装好后请试写一页，给我看预览图，并告诉我以后怎么调用。
 ```
@@ -17,6 +17,14 @@ https://raw.githubusercontent.com/Elysia5250/pen-board/main/INSTALL.md
 也可以直接把[安装指南](INSTALL.md)发给 Agent。装好后，在 Codex 里试试这句话。
 
 > 用 `$pen-board` 手写一页等比数列求和的推导，导出 PDF 和 PNG。
+
+## 让新字沿用自己的书写习惯
+
+画板自带笔迹，直接使用即可。想让 Agent 补写陌生字时参考自己的字迹，可以用一页已有手稿，或照着 [A4 采样单](pen-learn/assets/sample.pdf) 写三行中文，共 42 字。数字和公式选写。把照片或扫描件连同下面这句话发给 Agent。
+
+> 用 `$pen-learn` 学习这页手稿，保存为以后补写陌生字时的参考。
+
+[笔迹学习技能](pen-learn/SKILL.md) 由 Agent 归纳书写习惯和部件写法，保存到本机的 `~/.pen-board/style.json`。日常补字只查询已保存的参考。已有字形和模型权重保持不变。需要撤回时，告诉 Agent「用 `$pen-learn` 撤销上次学习」。
 
 ## 模型试写
 

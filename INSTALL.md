@@ -4,19 +4,20 @@
 
 ## 1. 确认安装位置
 
-先检查当前 Agent 是否已经安装了 `pen-board`。已有安装就跳到第 3 步，保留 `assets/hand.json`、用户脚本和本地修改。目录冲突时先说明情况，避免覆盖或重复安装。
+分别检查 `pen-board` 和 `pen-learn`，只安装用户需要且缺少的技能。保留 `assets/hand.json`、用户脚本、本地修改和个人风格目录。目录冲突时先说明情况，避免覆盖或重复安装。
 
 - **Codex** 使用 `$CODEX_HOME/skills/pen-board`。未设置 `CODEX_HOME` 时使用 `~/.codex/skills/pen-board`。
 - **其他 Agent** 使用其支持的技能目录。若只支持运行 Python，在用户工作区独立安装，交付时说明如何运行脚本。
 
 执行命令前，将变量 `D` 设为选定的 `pen-board` 目录的绝对路径。
 
-## 2. 首次安装
+## 2. 安装画板和可选的笔迹学习技能
 
-来源为 [Elysia5250/pen-board](https://github.com/Elysia5250/pen-board) 的 `main` 分支。**仓库根目录就是技能目录**。
+来源为 [Elysia5250/pen-board](https://github.com/Elysia5250/pen-board) 的 `main` 分支。仓库根目录是画板，`pen-learn/` 是独立的学习技能。仅在工作区运行 Python 时可以保持原目录结构。
 
-- 若有 Codex 的 `skill-installer`，调用其 `install-skill-from-github.py`，参数为 `--repo Elysia5250/pen-board --path . --name pen-board`。
-- 也可以执行 `git clone --depth 1 https://github.com/Elysia5250/pen-board.git "$D"`。如果下载 ZIP，把解压后顶层文件夹里的内容放进 `$D`。
+- 用 Codex 的 `skill-installer` 调用 `install-skill-from-github.py`，参数为 `--repo Elysia5250/pen-board --path . --name pen-board --dest <临时目录>`。也可以把仓库浅克隆或解压到临时目录。
+- 从临时副本安装两项技能时，把根目录内容复制到 `$D`，排除 `.git` 和 `pen-learn`。将 `pen-learn` 复制到与 `$D` 平级的技能目录，即 `$D/../pen-learn`。两份 `SKILL.md` 各自位于对应的技能根目录。
+- 只补装学习技能时，可直接用安装器参数 `--repo Elysia5250/pen-board --path pen-learn`。检查已有画板的 `SKILL.md` 是否包含 `stylebook.py`。若缺少且用户要求接入，只合并新版的「陌生字的风格」一节。
 
 确认 `$D/SKILL.md`、`$D/scripts/formula.py` 和 `$D/assets/hand.json` 都存在。阅读 [SKILL.md](SKILL.md) 了解日常调用方式。
 
@@ -41,6 +42,8 @@ py -3 -m venv "$D\.venv"
 ```
 
 ## 4. 试写和交付
+
+装了学习技能时，用同一 Python 解释器运行学习技能目录下的 `scripts/stylebook.py hint 星=上下,上日,下生`，确认能读取参考。安装验证只用只读查询，不执行 `save` 或 `undo`。
 
 1. 在技能目录之外新建空的试写目录，将 [README](README.md) 中的 Python 示例以 UTF-8 保存为 `notes.py`，从试写目录按 `SKILL.md` 运行它。
 2. 确认 `output/notes.pdf` 能打开、`output/notes.json` 包含笔画，查看 `output/notes.png` 中的「求和」、积分上下限和根式。
