@@ -284,22 +284,44 @@ def _png(data, path, index, scale):
         page = doc[index]
         bitmap = page.render(scale=scale*2/PT)
         image = bitmap.to_pil().convert('RGB')
-        image.resize((round(image.width/2), round(image.height/2)),
-                     Image.Resampling.LANCZOS).save(path, dpi=(scale*25.4/.21,)*2)
         bitmap.close()
         page.close()
+        options = {'quality': 95} if Path(path).suffix.lower() in ('.jpg', '.jpeg') else {}
+        image.resize((round(image.width/2), round(image.height/2)),
+                     Image.Resampling.LANCZOS).save(path, dpi=(scale*25.4/.21,)*2, **options)
 
 
-def export(stem, pages, scale=2.5):
-    """Combined vector PDF + per-page PNGs and editable stroke data."""
+def export(stem, pages, scale=2.5, *, formats=('pdf', 'json', 'png')):
+    """Write requested files at an explicit stem. Keep the original defaults for scripts."""
+    if isinstance(formats, str):
+        formats = [formats]
+    kinds = {str(f).lower().lstrip('.') for f in formats}
+    if 'jpeg' in kinds:
+        kinds.remove('jpeg')
+        kinds.add('jpg')
+    if not kinds or kinds - {'pdf', 'png', 'jpg', 'json'}:
+        raise ValueError('Choose one or more formats: pdf, png, jpg, json')
     pages = list(pages)
     if not pages:
         raise ValueError('Supply at least one page')
     for p in pages:
         p._check()
-    data = _pdf(pages)
-    Path(f'{stem}.pdf').write_bytes(data)
+    paths = []
+    if kinds != {'json'}:
+        data = _pdf(pages)
+    if 'pdf' in kinds:
+        target = Path(f'{stem}.pdf')
+        target.write_bytes(data)
+        paths.append(target)
     for i, p in enumerate(pages):
         name = str(stem) if len(pages)==1 else f'{stem}-{i+1:02}'
-        p.save(name+'.json')
-        _png(data, name+'.png', i, scale)
+        if 'json' in kinds:
+            target = Path(name+'.json')
+            p.save(target)
+            paths.append(target)
+        for kind in ('png', 'jpg'):
+            if kind in kinds:
+                target = Path(f'{name}.{kind}')
+                _png(data, target, i, scale)
+                paths.append(target)
+    return paths

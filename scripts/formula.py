@@ -2,6 +2,7 @@
 from pathlib import Path
 
 from board import export
+from delivery import deliver_boards
 from guard import layout
 from hand import COMPACT, GLYPHS, PADS, Hand, bounds, move, row_height
 
@@ -29,8 +30,7 @@ def page(phase=11):
     return Page(phase)
 
 
-def publish(stem, pages):
-    """Check every page before writing the combined PDF and separate PNG/JSON files."""
+def _checked(pages):
     sheets = [pages] if isinstance(pages, Page) else list(pages)
     if not sheets or any(not s.b.traces for s in sheets):
         raise ValueError("Supply at least one non-empty sheet and omit blank pages")
@@ -38,8 +38,25 @@ def publish(stem, pages):
     pending = {i: r['unresolved'] for i, r in enumerate(reports, 1) if r['unresolved']}
     if pending:
         raise ValueError(f"Adjust overlapping rows or labels, then rerun: {pending}")
+    return [s.b for s in sheets], reports
+
+
+def deliver(title, questions, *, directory=None, formats='pdf', pagination=1):
+    """Return the final paths. Default to one PDF with one A4 page per question.
+
+    Pass a Page or ordered iterable of Pages. For short questions, pagination
+    accepts a count per page or an exact list of counts, e.g. [2, 1].
+    """
+    boards, _ = _checked(questions)
+    return deliver_boards(title, boards, directory=directory, formats=formats,
+                          pagination=pagination)
+
+
+def publish(stem, pages):
+    """Write the original PDF/PNG/JSON working set at an explicit path."""
+    boards, reports = _checked(pages)
     Path(stem).parent.mkdir(parents=True, exist_ok=True)
-    export(stem, [s.b for s in sheets])
+    export(stem, boards)
     return reports
 
 

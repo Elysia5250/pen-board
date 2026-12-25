@@ -34,4 +34,6 @@ s.label(110, 248, axis='x').t('1')
 
 ## 续写已有笔迹
 
-`from board import Board, export` 后用 `b=Board.load('notes.json')`。查看 `b.bounds()` 后按组调用 `b.shift(组名, dx, dy)`、`b.erase(组名)` 或 `b.undo()`。可用 `b.jot('note', x, y)` 直接画一组局部轨迹。单页用 `b.export('revised')`，多页用 `export('revised', [b1,b2])`。JSON 只存笔画，缺少文字和图注间的关系。改公式或重新排版时优先改原页面脚本，避免在仍需自动检查的页面中直接删除笔画。
+`from board import Board` 后用 `b=Board.load('notes.json')`。查看 `b.bounds()` 后按组调用 `b.shift(组名, dx, dy)`、`b.erase(组名)` 或 `b.undo()`。可用 `b.jot('note', x, y)` 直接画一组局部轨迹。JSON 只存笔画，缺少文字和图注间的关系。改公式或重新排版时优先改原页面脚本，避免在仍需自动检查的页面中直接删除笔画。
+
+仅有笔迹数据时，逐页检查预览和图注后，用 `from delivery import deliver_boards` 和 `deliver_boards('修订稿', [b])` 正式导出。多页传 `[b1, b2]`，格式、分页和目录参数与 `deliver` 相同。此时只检查笔画边界。需要工作副本时可在任务目录运行 `b.export('revised')`。

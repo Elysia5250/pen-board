@@ -1,6 +1,6 @@
 ---
 name: pen-board
-description: 在 A4 白纸上模拟手写工科笔记、数学推导、少量中文和工程图，生成矢量 PDF、PNG 及可编辑的笔迹。适用于手写、绘图或修改已有笔迹的请求。
+description: 在 A4 白纸上模拟手写工科笔记、数学推导、少量中文和工程图，默认每题一页合成一份矢量 PDF，可自定义格式和分页。适用于手写、绘图或修改已有笔迹的请求。
 metadata:
   version: "5.0.0"
 ---
@@ -11,20 +11,20 @@ metadata:
 
 ## 书写
 
-把页面脚本保存在任务目录，从该目录运行，输出路径相对当前工作目录。下文的 `$D` 是本技能根目录的绝对路径。
+把页面脚本和校对预览保存在任务目录，从该目录运行。正式文件统一用 `deliver` 导出。下文的 `$D` 是本技能根目录的绝对路径。
 
 - macOS / Linux 用 `sh "$D/scripts/ink" 页面.py`。若安装时创建了 `.venv`，用 `PEN_PYTHON="$D/.venv/bin/python" sh "$D/scripts/ink" 页面.py`。
 - Windows PowerShell 在当前进程设置 `$env:PYTHONPATH = Join-Path $D 'scripts'`，再运行 `& "$D\.venv\Scripts\python.exe" 页面.py`。若未创建虚拟环境，使用已验证的 Python。
-- 缺少依赖时参照[安装指南](INSTALL.md)检查 Python 环境。
+- 缺少依赖时按[依赖清单](scripts/requirements.txt)检查 Python 环境。
 
 ```python
-from formula import page, publish
+from formula import deliver, page
 
 s = page()
 s.row(74, 78, 1.06).t('求和').space(16).t('X=').sigma('n=0', 'N-1').t('x(n)')
 s.row(101, 177).expr('E_s=').integral('0', 'T_s').expr('s^2(t)dt')
 s.row(93, 270).expr('P_b=Q(').root('2E_b', 'N_0').t(')')
-print(publish('output/notes', s))
+print(deliver('通信原理_公式笔记', s))
 ```
 
 - 每页新建 `page(phase=11)`，可换整数使落笔节奏错开。纸面宽 1000、高约 1414，左上为原点，向右向下为正，四边通常留 50–85。
@@ -45,6 +45,14 @@ python3 "$L/scripts/stylebook.py" hint 星=上下,上日,下生 件=左右,左�
 
 ## 校对与交付
 
-`publish('output/notes', [s1, s2])` 自动检查图注与跨行间距，生成一份 PDF 和每页的 PNG、JSON。单页可直接传 s。选用新的输出名，避免覆盖已有文件。图注可整组小幅避让，正文和图形保持位置。若报告冲突，按页和行修改脚本。用 `s.b.preview('detail.png', box=(50,40,600,290), scale=2)` 放大查看局部。
+1. 每个题号单独建一个 `page()`，同题的小问、推导和图放在一起。按题目顺序一次传入整份作业。默认每题一页，只有一份 A4 矢量 PDF。标题优先用用户指定的文件名，否则用「课程_题号范围」或简短主题。
+2. 在任务目录试排和校对。用 `s.b.preview('detail.png', box=(50,40,600,290), scale=2)` 放大局部。导出会检查页面边界、跨行间距和图注，图注可整组小幅避让。若报告冲突，按页和行修改脚本。检查无法判断电路拓扑或数学含义。
+3. 定稿时调用 `paths = deliver('通信原理_6.14-6.16', [q14, q15, q16])`。默认目录为 `~/Documents/pen-board/`，自动创建。同名文件自动加 ` (2)` 等序号。按返回路径打开成品，逐页核对题号、公式、小字、分数线、图注和分页。预览图放临时目录。回复中链接实际成品并报页数。
 
-打开最终 PNG 对照题面核查公式、小字、分数线、图注归属和分页。间距检查无法判断电路拓扑或标注的数学含义。给出 PDF 和 PNG，保留源脚本和 JSON 供修改。
+按用户要求调整本次 `deliver` 参数，未指定的选项沿用默认值。
+
+- `formats='png'` 或 `'jpg'` 逐页导出图片，`formats=('pdf', 'png')` 同时保留整份 PDF。需要可编辑笔迹时加入 `'json'`。用 `directory=路径` 指定其他目录。
+- `pagination=2` 每页两题，末页可少一题。`pagination=[1, 2]` 让第一题独占第一页，后两题合用第二页。合页仅上下平移，放不下时调整分组或重新排版。切勿裁字、压扁图形或省略过程。
+- 需要跨页时，在完整推导步骤之间另建续页，标明题号和页码，按顺序传入如 `[q1, q2a, q2b, q3]`。分页数量按传入的页面计。需多个独立文件时按文件分批调用。
+
+安装测试或需要工作副本时，在任务目录用 `publish('output/notes', s)` 生成 PDF、PNG 和 JSON。该接口会覆盖同名文件，避免用它写入正式目录。
